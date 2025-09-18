@@ -1,12 +1,117 @@
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { getProfileById, getVehicleById, parkingAssignments, parkingSpots, profiles, vehicles } from "@/lib/data";
+import { FileDown, MoreHorizontal, PlusCircle } from "lucide-react";
+
 export default function AdminParkingPage() {
+
+    const getAssignmentInfo = (spotId: string) => {
+        const assignment = parkingAssignments.find(a => a.parkingSpotId === spotId && a.status === 'active');
+        if (!assignment) return null;
+
+        const resident = profiles.find(p => p.id === assignment.userId);
+        const vehicle = vehicles.find(v => v.id === assignment.vehicleId);
+
+        return {
+            residentName: resident?.fullName || 'N/A',
+            licensePlate: vehicle?.licensePlate || 'N/A',
+            paymentStatus: assignment.paymentStatus,
+        };
+    }
+
   return (
-    <div>
-      <h1 className="text-3xl font-bold tracking-tight font-headline">
-        Gestión de Parqueaderos
-      </h1>
-       <p className="text-muted-foreground">
-        Aquí podrá asignar parqueaderos, ver estados de pago y exportar datos.
-      </p>
-    </div>
+    <>
+        <div className="flex items-center gap-4">
+            <h1 className="flex-1 shrink-0 whitespace-nowrap text-3xl font-bold tracking-tight font-headline">
+                Gestión de Parqueaderos
+            </h1>
+            <div className="ml-auto flex items-center gap-2">
+                <Button variant="outline" size="sm" className="h-8 gap-1">
+                    <FileDown className="h-3.5 w-3.5" />
+                    <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                        Exportar
+                    </span>
+                </Button>
+                <Button size="sm" className="h-8 gap-1">
+                    <PlusCircle className="h-3.5 w-3.5" />
+                    <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                        Asignar Parqueadero
+                    </span>
+                </Button>
+            </div>
+      </div>
+      <Card className="mt-6">
+        <CardHeader>
+            <CardTitle>Estado de Parqueaderos</CardTitle>
+            <CardDescription>
+                Visualice y gestione todos los espacios de parqueo de la comunidad.
+            </CardDescription>
+        </CardHeader>
+        <CardContent>
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                        <TableHead># Parqueo</TableHead>
+                        <TableHead>Estado</TableHead>
+                        <TableHead className="hidden md:table-cell">Residente Asignado</TableHead>
+                        <TableHead className="hidden md:table-cell">Placa Vehículo</TableHead>
+                        <TableHead className="hidden sm:table-cell">Estado Pago</TableHead>
+                        <TableHead>
+                            <span className="sr-only">Acciones</span>
+                        </TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {parkingSpots.map((spot) => {
+                        const assignmentInfo = getAssignmentInfo(spot.id);
+                        const statusVariant = spot.status === 'available' ? 'secondary' : spot.status === 'occupied' ? 'default' : 'outline';
+                        const statusText = spot.status === 'available' ? 'Disponible' : spot.status === 'occupied' ? 'Ocupado' : 'Asignado';
+
+                        return (
+                            <TableRow key={spot.id}>
+                                <TableCell className="font-medium">{spot.spotNumber}</TableCell>
+                                <TableCell>
+                                    <Badge variant={statusVariant}>{statusText}</Badge>
+                                </TableCell>
+                                <TableCell className="hidden md:table-cell">
+                                    {assignmentInfo?.residentName || '—'}
+                                </TableCell>
+                                <TableCell className="hidden md:table-cell">
+                                    {assignmentInfo?.licensePlate || '—'}
+                                </TableCell>
+                                <TableCell className="hidden sm:table-cell">
+                                    {assignmentInfo ? (
+                                        <Badge variant={assignmentInfo.paymentStatus === 'paid' ? 'default' : 'destructive'}>
+                                            {assignmentInfo.paymentStatus === 'paid' ? 'Pagado' : 'Pendiente'}
+                                        </Badge>
+                                    ) : '—'}
+                                </TableCell>
+                                <TableCell>
+                                    <DropdownMenu>
+                                        <DropdownMenuTrigger asChild>
+                                            <Button aria-haspopup="true" size="icon" variant="ghost">
+                                                <MoreHorizontal className="h-4 w-4" />
+                                                <span className="sr-only">Toggle menu</span>
+                                            </Button>
+                                        </DropdownMenuTrigger>
+                                        <DropdownMenuContent align="end">
+                                            <DropdownMenuLabel>Acciones</DropdownMenuLabel>
+                                            <DropdownMenuItem disabled={spot.status !== 'available'}>Asignar</DropdownMenuItem>
+                                            <DropdownMenuItem disabled={spot.status === 'available'}>Liberar</DropdownMenuItem>
+                                            <DropdownMenuItem>Ver Historial</DropdownMenuItem>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                </TableCell>
+                            </TableRow>
+                        );
+                    })}
+                </TableBody>
+            </Table>
+        </CardContent>
+      </Card>
+    </>
   );
 }
