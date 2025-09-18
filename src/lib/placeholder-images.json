@@ -1,3 +1,23 @@
+
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-landing",
+      "description": "A modern residential complex with green areas.",
+      "imageUrl": "https://picsum.photos/seed/rescontrol-hero/800/600",
+      "imageHint": "modern residential"
+    },
+    {
+      "id": "project-security",
+      "description": "Security cameras installed in a residential area.",
+      "imageUrl": "https://picsum.photos/seed/project-security/400/300",
+      "imageHint": "security camera"
+    },
+    {
+      "id": "project-garden",
+      "description": "Well-maintained community garden.",
+      "imageUrl": "https://picsum.photos/seed/project-garden/400/300",
+      "imageHint": "community garden"
+    }
+  ]
 }
