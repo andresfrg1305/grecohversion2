@@ -1,6 +1,6 @@
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { adminUser, getProfileByEmail } from "@/lib/data";
-import { adminLinks } from "@/lib/links";
+import { adminNavLinks } from "@/lib/links";
 import { redirect } from "next/navigation";
 
 export default function AdminLayout({
@@ -15,7 +15,7 @@ export default function AdminLayout({
   }
   
   return (
-    <DashboardLayout user={user} navLinks={adminLinks}>
+    <DashboardLayout user={user} navLinks={adminNavLinks}>
       {children}
     </DashboardLayout>
   );

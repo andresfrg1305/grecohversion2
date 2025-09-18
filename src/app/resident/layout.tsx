@@ -1,6 +1,6 @@
 import { DashboardLayout } from "@/components/dashboard-layout";
 import { residentUser, getProfileByEmail } from "@/lib/data";
-import { residentLinks } from "@/lib/links";
+import { residentNavLinks } from "@/lib/links";
 import { redirect } from "next/navigation";
 
 export default function ResidentLayout({
@@ -15,7 +15,7 @@ export default function ResidentLayout({
   }
 
   return (
-    <DashboardLayout user={user} navLinks={residentLinks}>
+    <DashboardLayout user={user} navLinks={residentNavLinks}>
       {children}
     </DashboardLayout>
   );
