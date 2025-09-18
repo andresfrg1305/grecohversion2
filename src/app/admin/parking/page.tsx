@@ -1,9 +1,11 @@
+'use client';
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { getProfileById, getVehicleById, parkingAssignments, parkingSpots, profiles, vehicles } from "@/lib/data";
+import { parkingAssignments, parkingSpots, profiles, vehicles } from "@/lib/data";
 import { FileDown, MoreHorizontal, PlusCircle } from "lucide-react";
 
 export default function AdminParkingPage() {
@@ -22,6 +24,37 @@ export default function AdminParkingPage() {
         };
     }
 
+    const handleExport = () => {
+        const headers = ["# Parqueo", "Estado", "Residente Asignado", "Placa Vehículo", "Estado Pago"];
+        
+        const data = parkingSpots.map(spot => {
+            const assignmentInfo = getAssignmentInfo(spot.id);
+            const statusText = spot.status === 'available' ? 'Disponible' : spot.status === 'occupied' ? 'Ocupado' : 'Asignado';
+            const paymentStatusText = assignmentInfo ? (assignmentInfo.paymentStatus === 'paid' ? 'Pagado' : 'Pendiente') : '';
+
+            return [
+                spot.spotNumber,
+                statusText,
+                assignmentInfo?.residentName || '',
+                assignmentInfo?.licensePlate || '',
+                paymentStatusText
+            ].join(',');
+        });
+
+        const csvContent = [headers.join(','), ...data].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        if (link.href) {
+            URL.revokeObjectURL(link.href);
+        }
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.setAttribute('download', 'estado_parqueaderos.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    };
+
   return (
     <>
         <div className="flex items-center gap-4">
@@ -29,7 +62,7 @@ export default function AdminParkingPage() {
                 Gestión de Parqueaderos
             </h1>
             <div className="ml-auto flex items-center gap-2">
-                <Button variant="outline" size="sm" className="h-8 gap-1">
+                <Button variant="outline" size="sm" className="h-8 gap-1" onClick={handleExport}>
                     <FileDown className="h-3.5 w-3.5" />
                     <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
                         Exportar
