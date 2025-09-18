@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { parkingAssignments, parkingSpots, profiles, vehicles } from "@/lib/data";
 import { FileDown, MoreHorizontal, PlusCircle, ChevronDown } from "lucide-react";
 import type { jsPDF } from 'jspdf';
+import Link from "next/link";
 
 interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: any) => jsPDF;
@@ -115,11 +116,13 @@ export default function AdminParkingPage() {
                         <DropdownMenuItem onClick={handleExportPdf}>Exportar a PDF</DropdownMenuItem>
                     </DropdownMenuContent>
                 </DropdownMenu>
-                <Button size="sm" className="h-8 gap-1">
-                    <PlusCircle className="h-3.5 w-3.5" />
-                    <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                        Asignar Parqueadero
-                    </span>
+                <Button size="sm" className="h-8 gap-1" asChild>
+                    <Link href="/admin/parking/assign">
+                        <PlusCircle className="h-3.5 w-3.5" />
+                        <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                            Asignar Parqueadero
+                        </span>
+                    </Link>
                 </Button>
             </div>
       </div>
