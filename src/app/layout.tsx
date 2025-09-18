@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
-  title: 'ResControl - Gestión Residencial',
-  description: 'Sistema Integral de Gestión de Recursos y Control de Propiedad Horizontal',
+  title: 'GrecoPH - Gestión de Recursos y Control de Parqueaderos',
+  description: 'Gestión de Recursos y Control de Parqueaderos en Propiedad Horizontal',
 };
 
 export default function RootLayout({

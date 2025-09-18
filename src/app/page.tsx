@@ -10,7 +10,7 @@ export default function LoginPage() {
             <div className="flex justify-center items-center mb-4">
                  <Building2 className="h-8 w-8 text-accent" />
             </div>
-            <CardTitle className="text-2xl font-headline">ResControl</CardTitle>
+            <CardTitle className="text-2xl font-headline">GrecoPH</CardTitle>
             <CardDescription>Bienvenido de nuevo. Ingrese a su cuenta.</CardDescription>
         </CardHeader>
         <CardContent>

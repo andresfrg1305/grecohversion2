@@ -6,7 +6,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <Link href="/" className={cn("flex items-center gap-2 font-semibold font-headline", className)}>
       <Building2 className="h-6 w-6 text-accent" />
-      <span className="">ResControl</span>
+      <span className="">GrecoPH</span>
     </Link>
   );
 }
