@@ -4,6 +4,36 @@ import { placeholderImages } from './placeholder-images';
 const securityImage = placeholderImages.find(p => p.id === 'project-security');
 const gardenImage = placeholderImages.find(p => p.id === 'project-garden');
 
+// Function to generate a simple hashCode from a string
+const hashCode = (str: string) => {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    const char = str.charCodeAt(i);
+    hash = (hash << 5) - hash + char;
+    hash |= 0; // Convert to 32bit integer
+  }
+  return hash;
+};
+
+// Function to generate a color from a string
+const stringToColor = (str: string) => {
+  const hash = hashCode(str);
+  const h = Math.abs(hash) % 360;
+  return `hsl(${h}, 50%, 70%)`;
+};
+
+// Function to create a data URI for an SVG avatar
+const createAvatarSvg = (name: string) => {
+  const bgColor = stringToColor(name);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="150" viewBox="0 0 150 150" fill="none">
+    <circle cx="75" cy="75" r="75" fill="${bgColor}"/>
+    <path d="M75 86C66.1634 86 59 93.1634 59 102V110H91V102C91 93.1634 83.8366 86 75 86Z" fill="white"/>
+    <circle cx="75" cy="67" r="15" fill="white"/>
+  </svg>`;
+  return `data:image/svg+xml;base64,${btoa(svg)}`;
+};
+
+
 export const adminUser: Profile = {
   id: 'a1b2c3d4-e5f6-7890-1234-567890abcdef',
   email: 'admin@grecoph.com',
@@ -11,7 +41,7 @@ export const adminUser: Profile = {
   role: 'admin',
   phone: '3001234567',
   createdAt: '2023-01-01T08:00:00Z',
-  avatarUrl: 'https://i.pravatar.cc/150?u=admin@grecoph.com',
+  avatarUrl: createAvatarSvg('Admin General'),
 };
 
 export const residentUser: Profile = {
@@ -23,15 +53,15 @@ export const residentUser: Profile = {
   interiorNumber: 2,
   houseNumber: '14',
   createdAt: '2023-01-15T10:00:00Z',
-  avatarUrl: 'https://i.pravatar.cc/150?u=residente1@grecoph.com',
+  avatarUrl: createAvatarSvg('Ana María Rojas'),
 };
 
 export const profiles: Profile[] = [
   adminUser,
   residentUser,
-  { id: '00000002-e5f6-7890-1234-567890abcdef', email: 'residente2@grecoph.com', fullName: 'Carlos Andrés Pérez', role: 'resident', phone: '3111234567', interiorNumber: 1, houseNumber: '02', createdAt: '2023-02-01T14:30:00Z', avatarUrl: 'https://i.pravatar.cc/150?u=residente2@grecoph.com' },
-  { id: '00000003-e5f6-7890-1234-567890abcdef', email: 'residente3@grecoph.com', fullName: 'Beatriz Elena Vélez', role: 'resident', phone: '3207654321', interiorNumber: 5, houseNumber: '11', createdAt: '2023-02-20T18:00:00Z', avatarUrl: 'https://i.pravatar.cc/150?u=residente3@grecoph.com' },
-  { id: '00000004-e5f6-7890-1234-567890abcdef', email: 'residente4@grecoph.com', fullName: 'David Santiago Gómez', role: 'resident', phone: '3145558899', interiorNumber: 8, houseNumber: '05', createdAt: '2023-03-10T09:00:00Z', avatarUrl: 'https://i.pravatar.cc/150?u=residente4@grecoph.com' },
+  { id: '00000002-e5f6-7890-1234-567890abcdef', email: 'residente2@grecoph.com', fullName: 'Carlos Andrés Pérez', role: 'resident', phone: '3111234567', interiorNumber: 1, houseNumber: '02', createdAt: '2023-02-01T14:30:00Z', avatarUrl: createAvatarSvg('Carlos Andrés Pérez') },
+  { id: '00000003-e5f6-7890-1234-567890abcdef', email: 'residente3@grecoph.com', fullName: 'Beatriz Elena Vélez', role: 'resident', phone: '3207654321', interiorNumber: 5, houseNumber: '11', createdAt: '2023-02-20T18:00:00Z', avatarUrl: createAvatarSvg('Beatriz Elena Vélez') },
+  { id: '00000004-e5f6-7890-1234-567890abcdef', email: 'residente4@grecoph.com', fullName: 'David Santiago Gómez', role: 'resident', phone: '3145558899', interiorNumber: 8, houseNumber: '05', createdAt: '2023-03-10T09:00:00Z', avatarUrl: createAvatarSvg('David Santiago Gómez') },
 ];
 
 export const vehicles: Vehicle[] = [
