@@ -7,8 +7,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { parkingAssignments, parkingSpots, profiles, vehicles } from "@/lib/data";
 import { FileDown, MoreHorizontal, PlusCircle, ChevronDown } from "lucide-react";
-import jsPDF from 'jspdf';
-import 'jspdf-autotable';
+import type { jsPDF } from 'jspdf';
 
 interface jsPDFWithAutoTable extends jsPDF {
   autoTable: (options: any) => jsPDF;
@@ -61,7 +60,10 @@ export default function AdminParkingPage() {
         document.body.removeChild(link);
     };
 
-    const handleExportPdf = () => {
+    const handleExportPdf = async () => {
+        const { default: jsPDF } = await import('jspdf');
+        await import('jspdf-autotable');
+
         const doc = new jsPDF() as jsPDFWithAutoTable;
         
         const tableHeaders = [["# Parqueo", "Estado", "Residente Asignado", "Placa Vehículo", "Estado Pago"]];
