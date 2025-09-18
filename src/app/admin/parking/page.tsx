@@ -3,10 +3,16 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { parkingAssignments, parkingSpots, profiles, vehicles } from "@/lib/data";
-import { FileDown, MoreHorizontal, PlusCircle } from "lucide-react";
+import { FileDown, MoreHorizontal, PlusCircle, ChevronDown } from "lucide-react";
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
+
+interface jsPDFWithAutoTable extends jsPDF {
+  autoTable: (options: any) => jsPDF;
+}
 
 export default function AdminParkingPage() {
 
@@ -24,7 +30,7 @@ export default function AdminParkingPage() {
         };
     }
 
-    const handleExport = () => {
+    const handleExportCsv = () => {
         const headers = ["# Parqueo", "Estado", "Residente Asignado", "Placa Vehículo", "Estado Pago"];
         
         const data = parkingSpots.map(spot => {
@@ -55,6 +61,34 @@ export default function AdminParkingPage() {
         document.body.removeChild(link);
     };
 
+    const handleExportPdf = () => {
+        const doc = new jsPDF() as jsPDFWithAutoTable;
+        
+        const tableHeaders = [["# Parqueo", "Estado", "Residente Asignado", "Placa Vehículo", "Estado Pago"]];
+        const tableData = parkingSpots.map(spot => {
+            const assignmentInfo = getAssignmentInfo(spot.id);
+            const statusText = spot.status === 'available' ? 'Disponible' : spot.status === 'occupied' ? 'Ocupado' : 'Asignado';
+            const paymentStatusText = assignmentInfo ? (assignmentInfo.paymentStatus === 'paid' ? 'Pagado' : 'Pendiente') : '—';
+            
+            return [
+                spot.spotNumber,
+                statusText,
+                assignmentInfo?.residentName || '—',
+                assignmentInfo?.licensePlate || '—',
+                paymentStatusText,
+            ];
+        });
+
+        doc.autoTable({
+            head: tableHeaders,
+            body: tableData,
+            startY: 20,
+        });
+
+        doc.text("Estado de Parqueaderos", 14, 15);
+        doc.save('estado_parqueaderos.pdf');
+    };
+
   return (
     <>
         <div className="flex items-center gap-4">
@@ -62,12 +96,23 @@ export default function AdminParkingPage() {
                 Gestión de Parqueaderos
             </h1>
             <div className="ml-auto flex items-center gap-2">
-                <Button variant="outline" size="sm" className="h-8 gap-1" onClick={handleExport}>
-                    <FileDown className="h-3.5 w-3.5" />
-                    <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                        Exportar
-                    </span>
-                </Button>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm" className="h-8 gap-1">
+                            <FileDown className="h-3.5 w-3.5" />
+                            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                                Exportar
+                            </span>
+                             <ChevronDown className="h-3.5 w-3.5" />
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuLabel>Formatos</DropdownMenuLabel>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem onClick={handleExportCsv}>Exportar a CSV</DropdownMenuItem>
+                        <DropdownMenuItem onClick={handleExportPdf}>Exportar a PDF</DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
                 <Button size="sm" className="h-8 gap-1">
                     <PlusCircle className="h-3.5 w-3.5" />
                     <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
